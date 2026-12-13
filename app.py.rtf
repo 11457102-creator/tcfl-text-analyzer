@@ -1,0 +1,78 @@
+{\rtf1\ansi\ansicpg950\cocoartf2870
+\cocoatextscaling0\cocoaplatform0{\fonttbl\f0\fswiss\fcharset0 Helvetica;}
+{\colortbl;\red255\green255\blue255;}
+{\*\expandedcolortbl;;}
+\paperw11900\paperh16840\margl1440\margr1440\vieww11520\viewh8400\viewkind0
+\pard\tx720\tx1440\tx2160\tx2880\tx3600\tx4320\tx5040\tx5760\tx6480\tx7200\tx7920\tx8640\pardirnatural\partightenfactor0
+
+\f0\fs24 \cf0 import streamlit as st\
+import re\
+from collections import Counter\
+import pandas as pd\
+\
+st.set_page_config(page_title="\uc0\u33775 \u35486 \u25991 \u26412 \u38627 \u24230 \u20998 \u26512 \u33287 \u33258 \u21205 \u20986 \u38988 \u20736 ", page_icon="\u55357 \u56333 ", layout="wide")\
+\
+st.title("\uc0\u55357 \u56333  \u33775 \u35486 \u38321 \u35712 \u25991 \u26412 \u20998 \u26512 \u33287  i+1 \u33258 \u21205 \u20986 \u38988 \u20736 ")\
+st.markdown("\uc0\u23560 \u28858 \u23565 \u22806 \u33775 \u35486 \u25945 \u24107 \u35373 \u35336 \u30340 \u38642 \u31471 \u35486 \u26009 \u20998 \u26512 \u24037 \u20855 \u12290 \u36028 \u19978 \u30495 \u23526 \u26032 \u32862 \u25110 \u35506 \u25991 \u65292 \u19968 \u37749 \u35413 \u20272 \u38321 \u35712 \u38627 \u24230 \u12289 \u25552 \u21462 \u39640 \u38971 \u26680 \u24515 \u35422 \u65292 \u20006 \u29983 \u25104 \u20998 \u32026 \u25913 \u23531 \u33287 \u28204 \u39511 \u25552 \u31034 \u35422 \u12290 ")\
+\
+with st.sidebar:\
+    st.header("\uc0\u9881 \u65039  \u25945 \u23416 \u21443 \u25976 \u35373 \u23450 ")\
+    target_level = st.selectbox(\
+        "\uc0\u30446 \u27161 \u23416 \u29983 \u31243 \u24230  (TBCL)",\
+        ["TBCL \uc0\u31532  1-2 \u32026  (\u20837 \u38272  A1)", "TBCL \u31532  3 \u32026  (\u22522 \u30990  A2)", "TBCL \u31532  4 \u32026  (\u36914 \u38542  B1)", "TBCL \u31532  5-6 \u32026  (\u39640 \u38542  B2-C1)"]\
+    )\
+    question_types = st.multiselect(\
+        "\uc0\u27442 \u29983 \u25104 \u30340 \u38988 \u22411 ",\
+        ["\uc0\u20027 \u26088 \u29702 \u35299 \u36984 \u25799 \u38988 ", "\u32048 \u31680 \u21028 \u26039 \u26159 \u38750 \u38988 ", "\u26680 \u24515 \u29983 \u35422 \u20811 \u28431 \u23383 ", "\u36328 \u25991 \u21270 \u24605 \u36776 \u38283 \u25918 \u21839 \u31572 "],\
+        default=["\uc0\u20027 \u26088 \u29702 \u35299 \u36984 \u25799 \u38988 ", "\u26680 \u24515 \u29983 \u35422 \u20811 \u28431 \u23383 "]\
+    )\
+    st.info("\uc0\u55357 \u56481  \u37096 \u32626 \u26550 \u27083 \u65306 Streamlit Cloud Python Engine")\
+\
+sample_text = """\uc0\u36817 \u24180 \u20358 \u65292 \u33274 \u28771 \u30340 \u20415 \u21033 \u21830 \u24215 \u19981 \u21482 \u26159 \u36023 \u26481 \u35199 \u30340 \u22320 \u26041 \u65292 \u26356 \u25104 \u28858 \u31038 \u21312 \u29983 \u27963 \u30340 \u26680 \u24515 \u12290 \u38500 \u20102 \u22522 \u26412 \u30340 \u39154 \u26009 \u12289 \u20415 \u30070 \u21644 \u21654 \u21857 \u20043 \u22806 \u65292 \u35377 \u22810 \u36229 \u21830 \u36996 \u25552 \u20379 \u20195 \u25910 \u27700 \u38651 \u36027 \u12289 \u23492 \u36865 \u21253 \u35065 \u12289 \u21015 \u21360 \u25991 \u20214 \u65292 \u29978 \u33267 \u35373 \u26377 \u24231 \u20301 \u21312 \u35731 \u27665 \u30526 \u20241 \u24687 \u12290 \u23565 \u22806 \u22283 \u23416 \u29983 \u20358 \u35498 \u65292 \u23416 \u26371 \u22914 \u20309 \u22312 \u20415 \u21033 \u21830 \u24215 \u20351 \u29992 \u36889 \u20123 \u26381 \u21209 \u65292 \u26159 \u34701 \u20837 \u33274 \u28771 \u26085 \u24120 \u29983 \u27963 \u30340 \u37325 \u35201 \u19968 \u27493 \u12290 """\
+\
+text_input = st.text_area("\uc0\u35531 \u36028 \u19978 \u27442 \u20998 \u26512 \u30340 \u33775 \u35486 \u25991 \u31456 \u25110 \u26032 \u32862 \u35486 \u26009 \u65306 ", value=sample_text, height=180)\
+\
+if st.button("\uc0\u55357 \u56960  \u22519 \u34892 \u25991 \u26412 \u20998 \u26512 \u33287 \u20986 \u38988 \u25552 \u31034 \u35422 \u29983 \u25104 ", type="primary"):\
+    if not text_input.strip():\
+        st.warning("\uc0\u35531 \u20808 \u36664 \u20837 \u25991 \u26412 \u20839 \u23481 \u65281 ")\
+    else:\
+        # \uc0\u22522 \u30990 \u25991 \u26412 \u32113 \u35336 \
+        chinese_chars = re.findall(r'[\\u4e00-\\u9fff]', text_input)\
+        sentences = [s for s in re.split(r'[\uc0\u12290 \u65281 \u65311 \u65307 \\n]', text_input) if s.strip()]\
+        total_chars = len(chinese_chars)\
+        unique_chars = len(set(chinese_chars))\
+        avg_sentence_len = round(total_chars / max(len(sentences), 1), 1)\
+        ttr = round(unique_chars / max(total_chars, 1), 2)\
+\
+        col1, col2, col3, col4 = st.columns(4)\
+        col1.metric("\uc0\u32317 \u28450 \u23383 \u25976 ", f"\{total_chars\} \u23383 ")\
+        col2.metric("\uc0\u19981 \u37325 \u35079 \u28450 \u23383 \u25976 ", f"\{unique_chars\} \u23383 ")\
+        col3.metric("\uc0\u24179 \u22343 \u21477 \u38263 ", f"\{avg_sentence_len\} \u23383 /\u21477 ")\
+        col4.metric("\uc0\u29992 \u23383 \u22810 \u27171 \u24615  (TTR)", f"\{ttr\}")\
+\
+        st.divider()\
+        c_left, c_right = st.columns([1, 1.3])\
+\
+        with c_left:\
+            st.subheader("\uc0\u55357 \u56522  \u39640 \u38971 \u28450 \u23383 \u32113 \u35336 \u65288 \u21487 \u19979 \u36617 \u35422 \u34920 \u65289 ")\
+            char_counts = Counter(chinese_chars).most_common(12)\
+            df = pd.DataFrame(char_counts, columns=["\uc0\u28450 \u23383 ", "\u20986 \u29694 \u27425 \u25976 "])\
+            st.dataframe(df, use_container_width=True, hide_index=True)\
+            csv = df.to_csv(index=False).encode('utf-8-sig')\
+            st.download_button("\uc0\u55357 \u56549  \u19979 \u36617 \u39640 \u38971 \u23383 \u34920  (CSV)", data=csv, file_name="tcfl_vocab_stats.csv", mime="text/csv")\
+\
+        with c_right:\
+            st.subheader("\uc0\u10024  \u19968 \u37749 \u29983 \u25104  i+1 \u25913 \u23531 \u33287 \u20986 \u38988 \u25552 \u31034 \u35422 ")\
+            prompt_text = f"""\uc0\u20320 \u26159 \u19968 \u20301 \u23560 \u26989 \u30340 \u23565 \u22806 \u33775 \u35486 \u28204 \u39511 \u33287 \u25945 \u26448 \u32232 \u23531 \u23560 \u23478 \u12290 \u35531 \u26681 \u25818 \u20197 \u19979 \u21407 \u22987 \u25991 \u26412 \u65292 \u28858 \u12304 \{target_level\}\u12305 \u30340 \u23416 \u32722 \u32773 \u23436 \u25104 \u20841 \u38917 \u20633 \u35506 \u20219 \u21209 \u65306 \
+\
+\uc0\u12304 \u21407 \u22987 \u25991 \u26412 \u12305 \
+\{text_input\}\
+\
+\uc0\u12304 \u20219 \u21209 \u19968 \u65306 i+1 \u20998 \u32026 \u38321 \u35712 \u25913 \u23531 \u12305 \
+1. \uc0\u35531 \u23559 \u19978 \u36848 \u25991 \u26412 \u25913 \u23531 \u28858 \u36969 \u21512 \u12300 \{target_level\}\u12301 \u31243 \u24230 \u30340 \u29256 \u26412 \u65288 \u20445 \u30041 \u26680 \u24515 \u36039 \u35338 \u65292 \u20294 \u35519 \u25972 \u36942 \u38263 \u35079 \u21477 \u65292 \u23559 \u29983 \u20731 \u35422 \u26367 \u25563 \u28858 \u35442 \u31561 \u32026 \u24120 \u35211 \u35422 \u24409 \u65289 \u12290 \
+2. \uc0\u21015 \u20986 \u25913 \u23531 \u24460 \u25991 \u26412 \u20013 \u30340  5 \u20491 \u26680 \u24515 \u29983 \u35422 \u65288 \u38468 \u28450 \u35486 \u25340 \u38899 \u12289 \u35422 \u24615 \u33287 \u33521 \u35486 \u37323 \u32681 \u65289 \u12290 \
+\
+\uc0\u12304 \u20219 \u21209 \u20108 \u65306 \u38321 \u35712 \u29702 \u35299 \u35413 \u37327 \u38988 \u24235 \u12305 \
+\uc0\u35531 \u20381 \u25818 \u25913 \u23531 \u24460 \u30340 \u25991 \u31456 \u65292 \u35373 \u35336 \u20197 \u19979 \u38988 \u22411 \u30340 \u28204 \u39511 \u21367 \u65288 \u38468 \u27161 \u28310 \u31572 \u26696 \u33287 \u35299 \u26512 \u65289 \u65306 \
+- \{', '.join(question_types)\}"""\
+            st.code(prompt_text, language="markdown")}
